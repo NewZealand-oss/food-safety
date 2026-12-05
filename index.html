@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>دليل الجودة - نظام سلامة الغذاء</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f2ea;--card:#fcfbf5;--ink:#241a3a;--mut:#6d6784;--pri:#4f2b8a;--soft:#ece6f7;--line:#ddd7c8;--bad:#b8362b;--badbg:#fbe6e3;--ok:#1f8a5b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12101a;--card:#1c1928;--ink:#efeaf8;--mut:#a29bb8;--pri:#7a4fd0;--soft:#2a2440;--line:#342e4a;--bad:#ff8b7e;--badbg:#3a1f22;--ok:#4cc790;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12101a;--card:#1c1928;--ink:#efeaf8;--mut:#a29bb8;--pri:#7a4fd0;--soft:#2a2440;--line:#342e4a;--bad:#ff8b7e;--badbg:#3a1f22;--ok:#4cc790;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,sans-serif;min-height:100%}
+.shell{display:grid;grid-template-columns:190px 1fr;max-width:1020px;margin:0 auto;min-height:100vh}
+nav{padding:20px 12px;position:sticky;top:0;align-self:start}
+nav b{display:block;font-size:12px;color:var(--mut);margin:0 8px 12px;letter-spacing:1px}
+nav button{display:flex;gap:10px;width:100%;align-items:center;padding:11px 12px;margin-bottom:6px;border:1px solid transparent;border-radius:14px;background:none;color:var(--ink);font:inherit;font-size:15px;cursor:pointer;text-align:right}
+nav button.on{background:var(--card);border-color:var(--pri);color:var(--pri);font-weight:800}
+.badge{background:var(--bad);color:#fff;border-radius:99px;font-size:11px;padding:0 7px;margin-inline-start:auto}
+main{padding:20px 18px 40px;min-width:0}
+header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+header h1{font-size:19px;margin:0;flex:1}
+header small{display:block;font-size:11px;color:var(--mut);font-weight:400}
+.ic{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;width:40px;height:40px;font-size:17px;cursor:pointer}
+h2{font-size:17px;margin:22px 0 10px}
+.hero{background:linear-gradient(135deg,#3c1f6e,#5a31a0);color:#fff;border-radius:22px;padding:24px}
+.hero small{background:rgba(255,255,255,.15);border-radius:99px;padding:2px 10px;font-size:11px}
+.hero h1{font-size:26px;margin:12px 0 8px;line-height:1.5}
+.hero p{margin:0 0 16px;opacity:.85;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;border-radius:12px;padding:11px 16px;background:var(--pri);color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;gap:6px;align-items:center;justify-content:center}
+.btn.g{background:var(--soft);color:var(--pri)}
+.hero .btn{background:#fff;color:#3c1f6e}.hero .btn.g{background:rgba(255,255,255,.18);color:#fff}
+.btn.d{background:var(--badbg);color:var(--bad)}
+.btn.sm{padding:8px 12px;font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.big{font-size:40px;font-weight:800;line-height:1.2}
+.bar{height:8px;background:var(--soft);border-radius:9px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--pri)}
+.li{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:8px;color:var(--ink);font:inherit;text-align:right;cursor:pointer}
+.li:hover{border-color:var(--pri)}
+.li .t{flex:1;min-width:0}.li .t b{display:block;font-size:14px}.li .t span{font-size:12px;color:var(--mut)}
+.ii{width:34px;height:34px;border-radius:10px;background:var(--soft);display:grid;place-items:center;flex:none}
+.li.bad .ii{background:var(--badbg)}
+.tabs{display:flex;gap:6px;overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;margin-bottom:14px}
+.tabs button{border:0;background:none;color:var(--ink);font:inherit;font-size:13px;padding:8px 14px;border-radius:12px;white-space:nowrap;cursor:pointer}
+.tabs button.on{background:var(--pri);color:#fff}
+.mg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.mg button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--ink);font:inherit;cursor:pointer;text-align:right}
+.mg button.on{background:var(--soft);border-color:var(--pri)}.mg span{display:block;font-size:12px;color:var(--mut)}
+.mg button.has span{color:var(--ok)}
+input[type=text],input[type=search],select,textarea{width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:11px;font:inherit;font-size:14px}
+label.f{display:block;font-size:12px;color:var(--mut);margin-bottom:10px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.empty{text-align:center;color:var(--mut);padding:28px 10px;border:1px dashed var(--line);border-radius:16px}
+.fi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.fi b{display:block;word-break:break-all;font-size:14px}.fi span{font-size:12px;color:var(--mut)}
+.fi .row{margin-top:10px}
+#toast{position:fixed;bottom:calc(80px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:#241a3a;color:#fff;padding:10px 18px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:9}
+#toast.on{opacity:1}
+@media(max-width:760px){
+.shell{display:block}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));top:auto}
+nav b{display:none}
+nav button{flex-direction:column;gap:2px;font-size:11px;margin:0;padding:6px 2px;justify-content:center;position:relative}
+.badge{position:absolute;top:0;inset-inline-end:6px;margin:0}
+main{padding-bottom:100px}.form{grid-template-columns:1fr}.hero h1{font-size:22px}.mg{grid-template-columns:repeat(2,1fr)}
+}
+@media print{nav,.ic{display:none}}
+</style>
+</head>
+<body>
+<div class="shell"><nav id="nav"></nav><main id="main"></main></div>
+<div id="toast"></div>
+<script>
+const M=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const CATS=['الإجراءات','الخطط','التعليمات','المستندات الرسمية','متفرقات هامة'];
+const def=()=>({fac:{name:'مصنع نيوزلاندا الحلوب',addr:'',person:'',phone:'',email:'',qm:'',prod:'',clean:'',qa:'',nfsa:''},
+docs:[[0,'Document control - ضبط الوثائق'],[0,'Control of Records - ضبط السجلات'],[0,'Objectives - الأهداف'],[0,'Corrective Action - الإجراءات التصحيحية'],[0,'Traceability & Recall - التتبع والسحب'],[1,'خطة HACCP'],[1,'برنامج النظافة والتطهير'],[1,'خطة مكافحة الآفات'],[3,'تسجيل الهيئة القومية لسلامة الغذاء'],[3,'السجل التجاري والرخصة']].map((x,i)=>({id:'d'+i,cat:x[0],name:x[1]})),
+recs:['سجل متابعة CCP (إن وجدت)','سجل متابعة الفرابيل','سجل متابعة إبرة الخياطة','سجل متابعة درجة الحرارة والرطوبة','سجل متابعة نظافة الحمامات','سجل سحب وفحص أثناء التشغيل','سجل الفحص الظاهري للخامات','سجل فحص سيارات الخامات','سجل متابعة النظافة والتطهير','سجل متابعة OPRP','سجل متابعة الجودة'].map((n,i)=>({id:'r'+i,name:n})),
+files:[],log:[],theme:''});
+let S=(()=>{try{const x=JSON.parse(localStorage.getItem('qg1'));if(x&&x.docs)return x}catch(e){}return def()})();
+let V={t:'home'},P=[],mem={},Y=new Date().getFullYear();
+const save=()=>{try{localStorage.setItem('qg1',JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nowM=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const all=()=>[...S.docs.map(d=>({...d,k:'d'})),...S.recs.map(r=>({...r,k:'r'}))];
+const item=id=>all().find(x=>x.id==id);
+const fl=(id,m)=>S.files.filter(f=>f.ref==id&&(!m||f.m==m));
+const sz=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const ar=n=>Number(n).toLocaleString('ar-EG');
+const mlabel=k=>{const [y,m]=k.split('-');return M[+m-1]+' '+y};
+const lg=(t,d)=>{S.log.unshift({t,d,at:Date.now()});S.log=S.log.slice(0,150)};
+const alerts=()=>{const m=nowM(),r=[];S.recs.forEach(x=>{if(!fl(x.id,m).length)r.push({id:x.id,t:x.name+' ناقص',s:'ملف '+mlabel(m)+' لم يُرفع'})});S.docs.forEach(x=>{if(!fl(x.id).length)r.push({id:x.id,t:x.name+' بدون ملف',s:'ارفع آخر نسخة معتمدة'})});return r};
+const ready=()=>{const a=all(),m=nowM(),ok=a.filter(x=>x.k=='r'?fl(x.id,m).length:fl(x.id).length).length;return a.length?Math.round(ok/a.length*100):0};
+let tt;const toast=s=>{const e=document.getElementById('toast');e.textContent=s;e.className='on';clearTimeout(tt);tt=setTimeout(()=>e.className='',2200)};
+/* storage of file blobs */
+const idb=new Promise((ok,no)=>{try{const r=indexedDB.open('qg',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no()}catch(e){no()}});
+const tx=async(m,fn)=>{const d=await idb;return new Promise((ok,no)=>{const t=d.transaction('f',m),q=fn(t.objectStore('f'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no()})};
+const blob=async id=>mem[id]||await tx('readonly',s=>s.get(id)).catch(()=>null);
+async function put(ref,m,files){for(const f of files){const id='f'+Date.now()+Math.random().toString(36).slice(2,6);mem[id]=f;try{await tx('readwrite',s=>s.put(f,id))}catch(e){}S.files.push({id,ref,m,name:f.name,size:f.size,d:Date.now(),type:f.type});lg('إضافة ملف',f.name+' - '+item(ref).name)}save();toast('تم حفظ الملف');render()}
+async function view(id){const b=await blob(id);if(!b)return toast('الملف غير متاح على هذا الجهاز');window.open(URL.createObjectURL(b),'_blank')}
+async function share(id){const b=await blob(id),f=S.files.find(x=>x.id==id);if(!b)return toast('الملف غير متاح');try{await navigator.share({files:[new File([b],f.name,{type:f.type})]})}catch(e){toast('المشاركة غير متاحة على هذا المتصفح')}}
+/* navigation */
+const go=(t,o)=>{V=Object.assign({t},o||{});render();scrollTo(0,0)};
+const back=()=>{const i=item(V.i);V=V.t=='item'?(i&&i.k=='r'?{t:'recs'}:{t:'files',c:i?i.cat:0}):{t:'more'};render()};
+function nav(){const n=alerts().length,T=[['home','⌂','الرئيسية'],['files','▤','الملفات'],['recs','☰','السجلات'],['alerts','⚑','التنبيهات'],['more','⋯','المزيد']];const cur=V.t=='item'?(item(V.i)&&item(V.i).k=='r'?'recs':'files'):['up','search'].includes(V.t)?'home':['fac','log','bak','set'].includes(V.t)?'more':V.t;
+return '<b>QUALITY GUIDE</b>'+T.map(x=>`<button class="${cur==x[0]?'on':''}" onclick="go('${x[0]}')"><span>${x[1]}</span>${x[2]}${x[0]=='alerts'&&n?`<em class="badge">${ar(n)}</em>`:''}</button>`).join('')}
+const head=(t,sub,bk)=>`<header>${bk?'<button class="ic" onclick="back()">→</button>':''}<h1>${t}${sub?`<small>${sub}</small>`:''}</h1><button class="ic" onclick="go('search')">⌕</button></header>`;
+const li=(i,ti,su,bad)=>`<button class="li ${bad?'bad':''}" onclick="go('item',{i:'${i}'})"><span class="ii">${bad?'⚑':'▢'}</span><span class="t"><b>${esc(ti)}</b><span>${su}</span></span><span>‹</span></button>`;
+const add=(ref,m,label)=>`<label class="btn g sm">⇪ ${label||'إضافة ملف'}<input type="file" multiple hidden onchange="put('${ref}','${m||''}',this.files)"></label>`;
+/* pages */
+function home(){const n=alerts().length,r=ready();return `${head(esc(S.fac.name),'لوحة المنشأة')}
+<section class="hero"><small>نظام إدارة سلامة الغذاء</small><h1>كل وثائق منشأتك،<br>جاهزة وقت الاحتياج.</h1><p>إجراءات، خطط، سجلات شهرية ومستندات رسمية في مكان واحد على جهازك.</p><div class="row"><button class="btn" onclick="go('up')">⇪ رفع ذكي</button><button class="btn g" onclick="go('files')">مكتبة الوثائق</button></div></section>
+<h2>لمحة سريعة</h2><div class="grid2"><div class="card" onclick="go('alerts')"><span>جاهزية التفتيش</span><div class="big">${ar(r)}٪</div><div class="bar"><i style="width:${r}%"></i></div></div>
+<div class="card" onclick="go('alerts')"><span>التنبيهات</span><div class="big" style="color:var(--bad)">${ar(n)}</div><span>${n?'نواقص تحتاج متابعة':'كله تمام'}</span></div></div>
+<h2>إجراءات النظام</h2>${CATS.map((c,i)=>`<button class="li" onclick="go('files',{c:${i}})"><span class="ii">▤</span><span class="t"><b>${c}</b><span>${ar(S.docs.filter(d=>d.cat==i).length)} بند</span></span><span>‹</span></button>`).join('')}
+<button class="li" onclick="go('recs')"><span class="ii">☰</span><span class="t"><b>السجلات الشهرية</b><span>${ar(S.recs.length)} سجل</span></span><span>‹</span></button>`}
+function files(){const c=V.c||0,L=S.docs.filter(d=>d.cat==c);return `${head('الملفات والوثائق','مكتبة الوثائق')}
+<div class="tabs">${CATS.map((x,i)=>`<button class="${i==c?'on':''}" onclick="go('files',{c:${i}})">${x}</button>`).join('')}</div>
+${L.map(d=>li(d.id,d.name,ar(fl(d.id).length)+' ملف',!fl(d.id).length)).join('')||'<div class="empty">لا توجد بنود في هذا التبويب</div>'}
+<div class="card" style="margin-top:12px"><label class="f">إضافة بند جديد في «${CATS[c]}»</label><div class="row"><input type="text" id="nn" placeholder="اسم البند" style="flex:1;min-width:150px"><button class="btn" onclick="addItem('d',${c})">إضافة</button></div></div>`}
+function recs(){return `${head('السجلات الشهرية','سجلات المتابعة اليومية والدورية')}${S.recs.map(r=>li(r.id,r.name,ar(fl(r.id,nowM()).length)+' ملف هذا الشهر',!fl(r.id,nowM()).length)).join('')}
+<div class="card" style="margin-top:12px"><label class="f">إضافة سجل جديد</label><div class="row"><input type="text" id="nn" placeholder="اسم السجل" style="flex:1;min-width:150px"><button class="btn" onclick="addItem('r')">إضافة</button></div></div>`}
+function addItem(k,c){const v=document.getElementById('nn').value.trim();if(!v)return;const id=k+Date.now();(k=='d'?S.docs:S.recs).push(k=='d'?{id,cat:c,name:v}:{id,name:v});lg('إضافة بند',v);save();render()}
+function fcard(f){const e=V.edit==f.id,cf=V.cf==f.id;return `<div class="fi">${e?`<input type="text" id="rn" value="${esc(f.name)}"><div class="row"><button class="btn sm" onclick="ren('f','${f.id}')">حفظ</button><button class="btn g sm" onclick="V.edit=0;render()">إلغاء</button></div>`:`<b>${esc(f.name)}</b><span>${sz(f.size)} · ${new Date(f.d).toLocaleDateString('ar-EG')}${f.m?' · '+mlabel(f.m):''}</span>
+<div class="row"><button class="btn g sm" onclick="view('${f.id}')">عرض</button><button class="btn g sm" onclick="V.edit='${f.id}';render()">تعديل</button><button class="btn g sm" onclick="share('${f.id}')">مشاركة</button><button class="btn d sm" onclick="${cf?`delF('${f.id}')`:`V.cf='${f.id}';render()`}">${cf?'تأكيد الحذف':'حذف'}</button></div>`}</div>`}
+function ren(k,id){const v=document.getElementById('rn').value.trim();if(!v)return;if(k=='f')S.files.find(f=>f.id==id).name=v;else{const i=item(id);(i.k=='d'?S.docs:S.recs).find(x=>x.id==id).name=v}lg('إعادة تسمية',v);V.edit=0;save();render()}
+function delF(id){const f=S.files.find(x=>x.id==id);S.files=S.files.filter(x=>x.id!=id);delete mem[id];tx('readwrite',s=>s.delete(id)).catch(()=>0);lg('حذف ملف',f.name);V.cf=0;save();render()}
+function delI(id){const i=item(id);S.docs=S.docs.filter(x=>x.id!=id);S.recs=S.recs.filter(x=>x.id!=id);S.files.filter(f=>f.ref==id).forEach(f=>{delete mem[f.id];tx('readwrite',s=>s.delete(f.id)).catch(()=>0)});S.files=S.files.filter(f=>f.ref!=id);lg('حذف بند',i.name);save();V=i.k=='r'?{t:'recs'}:{t:'files',c:i.cat};render()}
+function itemPage(){const i=item(V.i);if(!i)return go('home'),'';const isR=i.k=='r',y=V.y||Y,m=V.m,list=isR?(m=='all'||!m?fl(i.id):fl(i.id,m)):fl(i.id);
+const hd=V.edit==i.id?`<div class="card"><input type="text" id="rn" value="${esc(i.name)}"><div class="row" style="margin-top:8px"><button class="btn sm" onclick="ren('i','${i.id}')">حفظ</button><button class="btn g sm" onclick="V.edit=0;render()">إلغاء</button></div></div>`:'';
+return `${head(esc(i.name),isR?'السجلات الشهرية':CATS[i.cat],1)}${hd}
+<div class="row" style="margin-bottom:12px">${add(i.id,isR?(m&&m!='all'?m:nowM()):'')}<button class="btn g sm" onclick="V.edit='${i.id}';render()">✎ إعادة تسمية</button><button class="btn d sm" onclick="${V.cf==i.id?`delI('${i.id}')`:`V.cf='${i.id}';render()`}">${V.cf==i.id?'تأكيد حذف البند':'حذف البند'}</button></div>
+${isR?`<div class="top"><button class="ic" onclick="V.y=${y-1};render()">›</button><b style="flex:1;text-align:center">${ar(y).replace(/٬/g,'')}</b><button class="ic" onclick="V.y=${y+1};render()">‹</button></div>
+<div class="mg">${M.map((n,k)=>{const key=y+'-'+String(k+1).padStart(2,'0'),c=fl(i.id,key).length;return `<button class="${m==key?'on':''} ${c?'has':''}" onclick="V.m='${key}';render()">${n}<span>${ar(c)} ملف</span></button>`}).join('')}</div>
+<div class="row" style="margin-bottom:10px"><button class="btn g sm" onclick="V.m='all';render()">كل الملفات</button></div>`:''}
+${list.map(fcard).join('')||`<div class="empty">لا توجد ملفات بعد<br><small>ارفع ملفاً أو صورة من جهازك، وسيظهر هنا حتى دون إنترنت.</small></div>`}`}
+function guess(f){const n=f.name.toLowerCase();let b=null,s=0;all().forEach(x=>{const sc=x.name.toLowerCase().split(/[^a-z0-9\u0600-\u06ff]+/).filter(w=>w.length>2&&!['سجل','متابعة'].includes(w)&&n.includes(w)).length;if(sc>s){s=sc;b=x.id}});const x=n.match(/(20\d\d)[-_.\/ ]?(0[1-9]|1[0-2])/);const d=new Date(f.lastModified||Date.now());return{f,ref:b||S.recs[0].id,m:x?x[1]+'-'+x[2]:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}}
+function up(){const ms=[];for(let k=-14;k<=1;k++){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+k);ms.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}
+return `${head('الرفع الذكي','ملفات كثيرة، خطوة واحدة',1)}<div class="card"><b>اختر الملفات</b><p style="color:var(--mut);font-size:13px">يُقترح البند المناسب من اسم الملف، والشهر من الاسم أو تاريخ التعديل. راجع الاقتراح قبل الحفظ.</p>
+<label class="btn" style="width:100%">⇪ اختيار الملفات<input type="file" multiple hidden onchange="P=[...this.files].map(guess);render()"></label></div>
+${P.length?`<h2>مراجعة التصنيف</h2>${P.map((p,k)=>`<div class="card" style="margin-bottom:10px"><b style="word-break:break-all">${esc(p.f.name)}</b><label class="f" style="margin-top:8px">مكان الحفظ</label><select onchange="P[${k}].ref=this.value;render()"><optgroup label="الوثائق">${S.docs.map(d=>`<option value="${d.id}" ${d.id==p.ref?'selected':''}>${esc(d.name)}</option>`).join('')}</optgroup><optgroup label="السجلات">${S.recs.map(d=>`<option value="${d.id}" ${d.id==p.ref?'selected':''}>${esc(d.name)}</option>`).join('')}</optgroup></select>
+${item(p.ref).k=='r'?`<label class="f" style="margin-top:8px">الشهر</label><select onchange="P[${k}].m=this.value">${ms.map(m=>`<option value="${m}" ${m==p.m?'selected':''}>${mlabel(m)}</option>`).join('')}</select>`:''}</div>`).join('')}<button class="btn" style="width:100%" onclick="saveP()">حفظ جميع الملفات المحددة</button>`:''}`}
+async function saveP(){for(const p of P)await put(p.ref,item(p.ref).k=='r'?p.m:'',[p.f]);P=[];go('home')}
+function alertsP(){const a=alerts();return `${head('التنبيهات','النواقص المطلوب استكمالها قبل التفتيش')}${a.map(x=>li(x.id,x.t,x.s,1)).join('')||'<div class="empty">لا توجد تنبيهات، كل البنود مكتملة ✓</div>'}`}
+function search(){const q=(V.q||'').trim().toLowerCase(),r=q?all().filter(x=>x.name.toLowerCase().includes(q)).concat(S.files.filter(f=>f.name.toLowerCase().includes(q)).map(f=>({...item(f.ref),fileName:f.name}))):[];
+return `${head('بحث','ابحث عن ملف أو سجل بسرعة',1)}<input type="search" id="q" placeholder="مثال: حرارة" value="${esc(V.q||'')}" oninput="V.q=this.value;render()">
+<div style="margin-top:12px">${q?(r.map(x=>li(x.id,x.fileName||x.name,x.fileName?'ملف في: '+esc(x.name):(x.k=='r'?'سجل':'وثيقة'))).join('')||'<div class="empty">لا نتائج</div>'):''}</div>`}
+function more(){return `${head('المزيد')}${[['fac','بيانات المنشأة','التفاصيل وبيانات المسؤولين'],['log','سجل التغييرات','وقت الإجراء وصاحبه'],['bak','النسخ الاحتياطي','تصدير واستيراد البيانات'],['set','الإعدادات','المظهر ومسح البيانات']].map(x=>`<button class="li" onclick="go('${x[0]}')"><span class="ii">◈</span><span class="t"><b>${x[1]}</b><span>${x[2]}</span></span><span>‹</span></button>`).join('')}`}
+function fac(){const F=[['name','اسم المنشأة'],['addr','العنوان'],['person','الشخص المسؤول'],['phone','الهاتف'],['email','البريد الإلكتروني'],['qm','مسؤول الجودة'],['prod','مسؤول الإنتاج'],['clean','مسؤول النظافة'],['qa','مسؤول توكيد الجودة'],['nfsa','رقم تسجيل NFSA']];
+return `${head('بيانات المنشأة','تفاصيلها وصورتها',1)}<div class="card"><div class="form">${F.map(x=>`<label class="f">${x[1]}<input type="text" data-k="${x[0]}" value="${esc(S.fac[x[0]])}"></label>`).join('')}</div><button class="btn" style="width:100%" onclick="saveF()">حفظ البيانات</button></div>`}
+function saveF(){document.querySelectorAll('[data-k]').forEach(e=>S.fac[e.dataset.k]=e.value.trim());lg('تعديل بيانات المنشأة','تم حفظ البيانات');save();toast('تم الحفظ');render()}
+function log(){return `${head('سجل التغييرات','وقت الإجراء وصاحبه',1)}${S.log.map(l=>`<div class="fi"><b>${esc(l.t)}</b><span>${esc(l.d)}<br>${new Date(l.at).toLocaleString('ar-EG')}</span></div>`).join('')||'<div class="empty">لا توجد تغييرات بعد</div>'}`}
+function bak(){return `${head('النسخ الاحتياطي','',1)}<div class="card"><b>تصدير نسخة</b><p style="color:var(--mut);font-size:13px">ينسخ بيانات المنشأة والبنود والسجلات (بدون محتوى الملفات نفسها، فهي تبقى على هذا الجهاز).</p><button class="btn" onclick="expo()">إنشاء نسخة للنسخ</button><textarea id="bx" rows="5" style="margin-top:10px" placeholder="الصق نسخة سابقة هنا للاستيراد"></textarea><button class="btn g" style="margin-top:8px" onclick="impo()">استيراد النسخة</button></div>`}
+function expo(){const t=document.getElementById('bx');t.value=JSON.stringify(S);t.select();try{document.execCommand('copy');toast('تم النسخ')}catch(e){}}
+function impo(){try{const x=JSON.parse(document.getElementById('bx').value);if(!x.docs||!x.recs)throw 0;const ids=new Set(S.files.map(f=>f.id));S=Object.assign(def(),x,{files:x.files});lg('استيراد نسخة','تم الاستيراد');save();toast('تم الاستيراد');render()}catch(e){toast('النسخة غير صالحة')}}
+function set(){return `${head('الإعدادات','',1)}<div class="card"><b>المظهر</b><div class="row" style="margin:10px 0"><button class="btn ${S.theme=='light'?'':'g'}" style="flex:1" onclick="theme('light')">فاتح</button><button class="btn ${S.theme=='dark'?'':'g'}" style="flex:1" onclick="theme('dark')">داكن</button></div></div>
+<div class="card" style="margin-top:12px"><b>مسح البيانات</b><p style="color:var(--mut);font-size:13px">يحذف كل البنود والملفات من هذا الجهاز نهائياً.</p><button class="btn d" onclick="${V.cf=='all'?'wipe()':`V.cf='all';render()`}">${V.cf=='all'?'تأكيد المسح':'مسح كل البيانات'}</button></div>`}
+function theme(t){S.theme=t;save();render()}
+function wipe(){S=def();mem={};try{indexedDB.deleteDatabase('qg')}catch(e){}save();V={t:'home'};render()}
+const PG={home,files,recs,item:itemPage,up,alerts:alertsP,search,more,fac,log,bak,set};
+function render(){const r=document.documentElement;S.theme?r.setAttribute('data-theme',S.theme):r.removeAttribute('data-theme');document.getElementById('nav').innerHTML=nav();document.getElementById('main').innerHTML=PG[V.t]();if(V.t=='search'){const q=document.getElementById('q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
+render();
+</script>
+</body>
+</html>
