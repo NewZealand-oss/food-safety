@@ -68,7 +68,7 @@ nav button{flex-direction:column;gap:2px;font-size:11px;margin:0;padding:6px 2px
 .badge{position:absolute;top:0;inset-inline-end:6px;margin:0}
 main{padding-bottom:100px}.form{grid-template-columns:1fr}.hero h1{font-size:22px}.mg{grid-template-columns:repeat(2,1fr)}
 }
-@media print{nav,.ic{display:none}}
+@media print{body{background:#fff}nav,.ic,.btn,.row,#toast,.empty+.card,.card:has(input[type=text]){display:none!important}.shell{display:block}.li,.fi,.card{break-inside:avoid;box-shadow:none}.hero{background:#fff!important;color:#000!important;border:1px solid #000}.hero .btn{display:none}}
 </style>
 </head>
 <body>
@@ -80,9 +80,10 @@ const M=['يناير','فبراير','مارس','أبريل','مايو','يون�
 const CATS=['الإجراءات','الخطط','التعليمات','المستندات الرسمية','متفرقات هامة'];
 const def=()=>({fac:{name:'مصنع نيوزلاندا الحلوب',addr:'',person:'',phone:'',email:'',qm:'',prod:'',clean:'',qa:'',nfsa:''},
 docs:[[0,'Document control - ضبط الوثائق'],[0,'Control of Records - ضبط السجلات'],[0,'Objectives - الأهداف'],[0,'Corrective Action - الإجراءات التصحيحية'],[0,'Traceability & Recall - التتبع والسحب'],[1,'خطة HACCP'],[1,'برنامج النظافة والتطهير'],[1,'خطة مكافحة الآفات'],[3,'تسجيل الهيئة القومية لسلامة الغذاء'],[3,'السجل التجاري والرخصة']].map((x,i)=>({id:'d'+i,cat:x[0],name:x[1]})),
-recs:['سجل متابعة CCP (إن وجدت)','سجل متابعة الفرابيل','سجل متابعة إبرة الخياطة','سجل متابعة درجة الحرارة والرطوبة','سجل متابعة نظافة الحمامات','سجل سحب وفحص أثناء التشغيل','سجل الفحص الظاهري للخامات','سجل فحص سيارات الخامات','سجل متابعة النظافة والتطهير','سجل متابعة OPRP','سجل متابعة الجودة'].map((n,i)=>({id:'r'+i,name:n})),
+recs:['سجل متابعة CCP (إن وجدت)','سجل متابعة الفلاتر والمغناطيس (الأجسام الغريبة)','سجل متابعة الزجاج والبلاستيك الهش','سجل متابعة درجة الحرارة والرطوبة','سجل متابعة نظافة الحمامات','سجل سحب وفحص أثناء التشغيل','سجل الفحص الظاهري للخامات','سجل فحص سيارات الخامات','سجل متابعة النظافة والتطهير','سجل متابعة OPRP','سجل متابعة الجودة'].map((n,i)=>({id:'r'+i,name:n})),
 files:[],log:[],theme:''});
 let S=(()=>{try{const x=JSON.parse(localStorage.getItem('qg1'));if(x&&x.docs)return x}catch(e){}return def()})();
+const REN={'سجل متابعة الفرابيل':'سجل متابعة الفلاتر والمغناطيس (الأجسام الغريبة)','سجل متابعة إبرة الخياطة':'سجل متابعة الزجاج والبلاستيك الهش'};S.recs.forEach(r=>{if(REN[r.name])r.name=REN[r.name]});
 let V={t:'home'},P=[],mem={},Y=new Date().getFullYear();
 const save=()=>{try{localStorage.setItem('qg1',JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -109,7 +110,7 @@ const go=(t,o)=>{V=Object.assign({t},o||{});render();scrollTo(0,0)};
 const back=()=>{const i=item(V.i);V=V.t=='item'?(i&&i.k=='r'?{t:'recs'}:{t:'files',c:i?i.cat:0}):{t:'more'};render()};
 function nav(){const n=alerts().length,T=[['home','⌂','الرئيسية'],['files','▤','الملفات'],['recs','☰','السجلات'],['alerts','⚑','التنبيهات'],['more','⋯','المزيد']];const cur=V.t=='item'?(item(V.i)&&item(V.i).k=='r'?'recs':'files'):['up','search'].includes(V.t)?'home':['fac','log','bak','set'].includes(V.t)?'more':V.t;
 return `<img src="${LOGO}" alt="" style="width:100%;max-width:120px;margin:0 auto 10px;display:block" class="nl">`+T.map(x=>`<button class="${cur==x[0]?'on':''}" onclick="go('${x[0]}')"><span>${x[1]}</span>${x[2]}${x[0]=='alerts'&&n?`<em class="badge">${ar(n)}</em>`:''}</button>`).join('')}
-const head=(t,sub,bk)=>`<header>${bk?'<button class="ic" onclick="back()">→</button>':''}<img src="${LOGO}" alt="" style="height:40px;width:auto;flex:none;object-fit:contain">&nbsp;<h1>${t}${sub?`<small>${sub}</small>`:''}</h1><button class="ic" onclick="go('search')">⌕</button></header>`;
+const head=(t,sub,bk)=>`<header>${bk?'<button class="ic" onclick="back()">→</button>':''}<img src="${LOGO}" alt="" style="height:40px;width:auto;flex:none;object-fit:contain">&nbsp;<h1>${t}${sub?`<small>${sub}</small>`:''}</h1><button class="ic" onclick="go('search')">⌕</button><button class="ic" onclick="window.print()" title="طباعة">🖨</button></header>`;
 const li=(i,ti,su,bad)=>`<button class="li ${bad?'bad':''}" onclick="go('item',{i:'${i}'})"><span class="ii">${bad?'⚑':'▢'}</span><span class="t"><b>${esc(ti)}</b><span>${su}</span></span><span>‹</span></button>`;
 const add=(ref,m,label)=>`<label class="btn g sm">⇪ ${label||'إضافة ملف'}<input type="file" multiple hidden onchange="put('${ref}','${m||''}',this.files)"></label>`;
 /* pages */
@@ -118,7 +119,7 @@ function home(){const n=alerts().length,r=ready();return `${head(esc(S.fac.name)
 <h2>لمحة سريعة</h2><div class="grid2"><div class="card" onclick="go('alerts')"><span>جاهزية التفتيش</span><div class="big">${ar(r)}٪</div><div class="bar"><i style="width:${r}%"></i></div></div>
 <div class="card" onclick="go('alerts')"><span>التنبيهات</span><div class="big" style="color:var(--bad)">${ar(n)}</div><span>${n?'نواقص تحتاج متابعة':'كله تمام'}</span></div></div>
 <h2>إجراءات النظام</h2>${CATS.map((c,i)=>`<button class="li" onclick="go('files',{c:${i}})"><span class="ii">▤</span><span class="t"><b>${c}</b><span>${ar(S.docs.filter(d=>d.cat==i).length)} بند</span></span><span>‹</span></button>`).join('')}
-<button class="li" onclick="go('recs')"><span class="ii">☰</span><span class="t"><b>السجلات الشهرية</b><span>${ar(S.recs.length)} سجل</span></span><span>‹</span></button><button class="li" onclick="location.href='ghee-audit.html'"><span class="ii">✔</span><span class="t"><b>فحص سلامة الغذاء (السمن)</b><span>فحص داخلي بالهاسب وGMP وتقارير الإدارات</span></span><span>‹</span></button>`}
+<button class="li" onclick="go('recs')"><span class="ii">☰</span><span class="t"><b>السجلات الشهرية</b><span>${ar(S.recs.length)} سجل</span></span><span>‹</span></button><button class="li" onclick="location.href='ghee-audit.html'"><span class="ii">✔</span><span class="t"><b>فحص سلامة الغذاء (السمن)</b><span>فحص داخلي بالهاسب وGMP وتقارير الإدارات</span></span><span>‹</span></button><button class="li" onclick="location.href='forms.html'"><span class="ii">▦</span><span class="t"><b>النماذج القياسية للطباعة</b><span>كل السجلات جاهزة: يومي وأسبوعي وشهري</span></span><span>‹</span></button>`}
 function files(){const c=V.c||0,L=S.docs.filter(d=>d.cat==c);return `${head('الملفات والوثائق','مكتبة الوثائق')}
 <div class="tabs">${CATS.map((x,i)=>`<button class="${i==c?'on':''}" onclick="go('files',{c:${i}})">${x}</button>`).join('')}</div>
 ${L.map(d=>li(d.id,d.name,ar(fl(d.id).length)+' ملف',!fl(d.id).length)).join('')||'<div class="empty">لا توجد بنود في هذا التبويب</div>'}
@@ -150,7 +151,7 @@ function alertsP(){const a=alerts();return `${head('التنبيهات','الن�
 function search(){const q=(V.q||'').trim().toLowerCase(),r=q?all().filter(x=>x.name.toLowerCase().includes(q)).concat(S.files.filter(f=>f.name.toLowerCase().includes(q)).map(f=>({...item(f.ref),fileName:f.name}))):[];
 return `${head('بحث','ابحث عن ملف أو سجل بسرعة',1)}<input type="search" id="q" placeholder="مثال: حرارة" value="${esc(V.q||'')}" oninput="V.q=this.value;render()">
 <div style="margin-top:12px">${q?(r.map(x=>li(x.id,x.fileName||x.name,x.fileName?'ملف في: '+esc(x.name):(x.k=='r'?'سجل':'وثيقة'))).join('')||'<div class="empty">لا نتائج</div>'):''}</div>`}
-function more(){return `${head('المزيد')}${[['fac','بيانات المنشأة','التفاصيل وبيانات المسؤولين'],['log','سجل التغييرات','وقت الإجراء وصاحبه'],['bak','النسخ الاحتياطي','تصدير واستيراد البيانات'],['set','الإعدادات','المظهر ومسح البيانات']].map(x=>`<button class="li" onclick="go('${x[0]}')"><span class="ii">◈</span><span class="t"><b>${x[1]}</b><span>${x[2]}</span></span><span>‹</span></button>`).join('')}<button class="li" onclick="location.href='ghee-audit.html'"><span class="ii">✔</span><span class="t"><b>فحص سلامة الغذاء (السمن)</b><span>فحص داخلي بالهاسب وGMP وتقارير الإدارات</span></span><span>‹</span></button>`}
+function more(){return `${head('المزيد')}${[['fac','بيانات المنشأة','التفاصيل وبيانات المسؤولين'],['log','سجل التغييرات','وقت الإجراء وصاحبه'],['bak','النسخ الاحتياطي','تصدير واستيراد البيانات'],['set','الإعدادات','المظهر ومسح البيانات']].map(x=>`<button class="li" onclick="go('${x[0]}')"><span class="ii">◈</span><span class="t"><b>${x[1]}</b><span>${x[2]}</span></span><span>‹</span></button>`).join('')}<button class="li" onclick="location.href='ghee-audit.html'"><span class="ii">✔</span><span class="t"><b>فحص سلامة الغذاء (السمن)</b><span>فحص داخلي بالهاسب وGMP وتقارير الإدارات</span></span><span>‹</span></button><button class="li" onclick="location.href='forms.html'"><span class="ii">▦</span><span class="t"><b>النماذج القياسية للطباعة</b><span>كل السجلات جاهزة: يومي وأسبوعي وشهري</span></span><span>‹</span></button>`}
 function fac(){const F=[['name','اسم المنشأة'],['addr','العنوان'],['person','الشخص المسؤول'],['phone','الهاتف'],['email','البريد الإلكتروني'],['qm','مسؤول الجودة'],['prod','مسؤول الإنتاج'],['clean','مسؤول النظافة'],['qa','مسؤول توكيد الجودة'],['nfsa','رقم تسجيل NFSA']];
 return `${head('بيانات المنشأة','تفاصيلها وصورتها',1)}<div class="card"><div class="form">${F.map(x=>`<label class="f">${x[1]}<input type="text" data-k="${x[0]}" value="${esc(S.fac[x[0]])}"></label>`).join('')}</div><button class="btn" style="width:100%" onclick="saveF()">حفظ البيانات</button></div>`}
 function saveF(){document.querySelectorAll('[data-k]').forEach(e=>S.fac[e.dataset.k]=e.value.trim());lg('تعديل بيانات المنشأة','تم حفظ البيانات');save();toast('تم الحفظ');render()}
