@@ -8,9 +8,9 @@
   "use strict";
   var SUPABASE_URL = "https://iusuuobeiwponolanfiq.supabase.co";
   var SUPABASE_KEY = "sb_publishable_mMfzJpGd4F5FVTO8i6UWmA_mrtljBH4";
-  var EMAIL_DOMAIN = "quality-guide.app";
+  var EMAIL_DOMAIN = "example.com";
   var TRACK = /^(qg1|ghee-db1|qgf\|.+)$/;
-  var DIRTY_KEY = "qg:dirty", LINKED_KEY = "qg:linked";
+  var DIRTY_KEY = "qg:dirty", LINKED_KEY = "qg:linked", ROLE_KEY = "qg:role";
 
   var LS;
   try { LS = window.localStorage; LS.getItem("x"); } catch (e) { LS = null; }
@@ -22,6 +22,9 @@
   var client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
   });
+  window.__qgStarted = true;
+  var failEl = document.getElementById("qg-fail"); if (failEl) failEl.remove();
+  var lastErr = "", role = null, readOnly = false;
   var user = null, shimOn = false, flushing = false, timer = null, retry = null;
 
   /* ---------- tiny UI ---------- */
@@ -83,7 +86,7 @@
   var badge, badgeTxt;
   function setStatus(s) {
     if (!badgeTxt) return;
-    badgeTxt.textContent = s === "ok" ? "☁ متزامن" : s === "busy" ? "☁ ..." : s === "offline" ? "⚠ غير متزامن" : "☁";
+    badgeTxt.textContent = s === "ok" ? "☁ متزامن" : s === "busy" ? "☁ ..." : s === "offline" ? "⚠ غير متزامن" : s === "ro" ? "👁 عرض فقط" : "☁";
   }
   function addBadge() {
     badge = document.createElement("div");
@@ -91,8 +94,10 @@
     badge.innerHTML = '<span id="qg-bt"></span><button type="button">خروج</button>';
     document.body.appendChild(badge);
     badgeTxt = badge.querySelector("#qg-bt");
+    badgeTxt.style.cursor = "pointer";
+    badgeTxt.onclick = function () { alert(lastErr ? "سبب عدم المزامنة:\n" + lastErr : "كل حاجة متزامنة"); };
     badge.querySelector("button").onclick = logout;
-    setStatus(getDirtyKeys().length ? "offline" : "ok");
+    setStatus(readOnly ? "ro" : getDirtyKeys().length ? "offline" : "ok");
   }
 
   /* ---------- helpers ---------- */
@@ -115,12 +120,18 @@
 
   /* ---------- sync down (login time) ---------- */
   async function syncDown() {
-    var res = await client.from("app_data").select("key,value").eq("user_id", user.id);
+    var res = await client.from("kv").select("k,v");
     if (res.error) throw res.error;
     var remote = {};
-    (res.data || []).forEach(function (r) { remote[r.key] = typeof r.value === "string" ? r.value : JSON.stringify(r.value); });
+    (res.data || []).forEach(function (r) { remote[r.k] = typeof r.v === "string" ? r.v : JSON.stringify(r.v); });
     var local = trackedLocal(), dirty = getDirty();
     var linked = rGet(LINKED_KEY) === user.id;
+    if (readOnly) {
+      Object.keys(remote).forEach(function (k) { rSet(k, remote[k]); });
+      setDirty({});
+      rSet(LINKED_KEY, user.id);
+      return;
+    }
     var keys = {};
     Object.keys(remote).concat(Object.keys(local)).forEach(function (k) { keys[k] = 1; });
     var push = [], del = [], conflicts = [];
@@ -141,12 +152,12 @@
     }
     var nd = {};
     if (push.length) {
-      var rows = push.map(function (k) { return { user_id: user.id, key: k, value: rGet(k), updated_at: new Date().toISOString() }; });
-      var u = await client.from("app_data").upsert(rows, { onConflict: "user_id,key" });
-      if (u.error) { push.forEach(function (k) { nd[k] = 1; }); }
+      var rows = push.map(function (k) { return { k: k, v: rGet(k), updated_at: new Date().toISOString() }; });
+      var u = await client.from("kv").upsert(rows, { onConflict: "k" });
+      if (u.error) { lastErr = u.error.message || String(u.error); push.forEach(function (k) { nd[k] = 1; }); }
     }
     for (var i = 0; i < del.length; i++) {
-      var d = await client.from("app_data").delete().eq("user_id", user.id).eq("key", del[i]);
+      var d = await client.from("kv").delete().eq("k", del[i]);
       if (d.error) nd[del[i]] = 1;
     }
     setDirty(nd);
@@ -167,6 +178,7 @@
     };
   }
   function queue(k) {
+    if (readOnly) return;
     var d = getDirty(); d[k] = 1; setDirty(d);
     setStatus("busy");
     clearTimeout(timer);
@@ -174,7 +186,7 @@
   }
   async function flush() {
     clearTimeout(timer);
-    if (flushing || !user) return;
+    if (flushing || !user || readOnly) return;
     var keys = getDirtyKeys();
     if (!keys.length) { setStatus("ok"); return; }
     flushing = true;
@@ -185,26 +197,28 @@
       var up = keys.filter(function (k) { return snap[k] !== null; });
       var dl = keys.filter(function (k) { return snap[k] === null; });
       if (up.length) {
-        var r = await client.from("app_data").upsert(up.map(function (k) {
-          return { user_id: user.id, key: k, value: snap[k], updated_at: new Date().toISOString() };
-        }), { onConflict: "user_id,key" });
+        var r = await client.from("kv").upsert(up.map(function (k) {
+          return { k: k, v: snap[k], updated_at: new Date().toISOString() };
+        }), { onConflict: "k" });
         if (r.error) throw r.error;
       }
       for (var i = 0; i < dl.length; i++) {
-        var x = await client.from("app_data").delete().eq("user_id", user.id).eq("key", dl[i]);
+        var x = await client.from("kv").delete().eq("k", dl[i]);
         if (x.error) throw x.error;
       }
       var d = getDirty();
       keys.forEach(function (k) { if (rGet(k) === snap[k]) delete d[k]; });
       setDirty(d);
     } catch (e) {
+      lastErr = (e && (e.message || e.details)) || String(e);
+      console.warn("sync push failed", e);
       ok = false;
       clearTimeout(retry);
       retry = setTimeout(flush, 15000);
     }
     flushing = false;
     if (getDirtyKeys().length) { if (ok) timer = setTimeout(flush, 300); else setStatus("offline"); }
-    else setStatus("ok");
+    else { lastErr = ""; setStatus("ok"); }
   }
 
   async function logout() {
@@ -230,8 +244,20 @@
     } catch (e) { user = null; }
     if (!user) user = await askLogin();
     if (user) {
+      try {
+        var rr = await client.rpc("my_role");
+        if (rr.error) throw rr.error;
+        role = rr.data;
+        if (role) rSet(ROLE_KEY, role); else rDel(ROLE_KEY);
+      } catch (e) { role = rGet(ROLE_KEY); lastErr = (e && e.message) || String(e); }
+      if (!role && !lastErr) {
+        card('<h2>الحساب ده مش متسجل بصلاحية</h2><p>كلّم المسؤول عشان يضيف إيميلك في جدول الصلاحيات.</p><button id="qg-out">خروج</button>');
+        ov.querySelector("#qg-out").onclick = async function () { try { await client.auth.signOut(); } catch (e) {} location.reload(); };
+        return;
+      }
+      readOnly = role === "viewer";
       loading("جاري المزامنة...");
-      try { await syncDown(); } catch (e) { console.warn("sync down failed", e); }
+      try { await syncDown(); } catch (e) { lastErr = (e && (e.message || e.details)) || String(e); console.warn("sync down failed", e); }
       installShim();
     }
     await domReady;
