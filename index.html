@@ -70,6 +70,7 @@ main{padding-bottom:100px}.form{grid-template-columns:1fr}.hero h1{font-size:22p
 }
 @media print{body{background:#fff}nav,.ic,.btn,.row,#toast,.empty+.card,.card:has(input[type=text]){display:none!important}.shell{display:block}.li,.fi,.card{break-inside:avoid;box-shadow:none}.hero{background:#fff!important;color:#000!important;border:1px solid #000}.hero .btn{display:none}}
 </style>
+<script src="sync.js"></script>
 </head>
 <body>
 <div class="shell"><nav id="nav"></nav><main id="main"></main></div>
@@ -103,9 +104,9 @@ let tt;const toast=s=>{const e=document.getElementById('toast');e.textContent=s;
 /* storage of file blobs */
 const idb=new Promise((ok,no)=>{try{const r=indexedDB.open('qg',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no()}catch(e){no()}});
 const tx=async(m,fn)=>{const d=await idb;return new Promise((ok,no)=>{const t=d.transaction('f',m),q=fn(t.objectStore('f'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no()})};
-const blob=async id=>mem[id]||await tx('readonly',s=>s.get(id)).catch(()=>null);
-async function put(ref,m,files){for(const f of files){const id='f'+Date.now()+Math.random().toString(36).slice(2,6);mem[id]=f;try{await tx('readwrite',s=>s.put(f,id))}catch(e){}S.files.push({id,ref,m,name:f.name,size:f.size,d:Date.now(),type:f.type});lg('إضافة ملف',f.name+' - '+item(ref).name)}save();toast('تم حفظ الملف');render()}
-async function view(id){const b=await blob(id);if(!b)return toast('الملف غير متاح على هذا الجهاز');window.open(URL.createObjectURL(b),'_blank')}
+const blob=async id=>mem[id]||await tx('readonly',s=>s.get(id)).catch(()=>null)||await QG.download(id).then(b=>{if(b)mem[id]=b;return b}).catch(()=>null);
+async function put(ref,m,files){for(const f of files){const id='f'+Date.now()+Math.random().toString(36).slice(2,6);mem[id]=f;try{await tx('readwrite',s=>s.put(f,id))}catch(e){}try{await QG.upload(id,f)}catch(e){toast('تعذر رفع الملف للمخزن')}S.files.push({id,ref,m,name:f.name,size:f.size,d:Date.now(),type:f.type});lg('إضافة ملف',f.name+' - '+item(ref).name)}save();toast('تم حفظ الملف');render()}
+async function view(id){const b=await blob(id);if(!b)return toast('الملف غير متاح');window.open(URL.createObjectURL(b),'_blank')}
 async function share(id){const b=await blob(id),f=S.files.find(x=>x.id==id);if(!b)return toast('الملف غير متاح');try{await navigator.share({files:[new File([b],f.name,{type:f.type})]})}catch(e){toast('المشاركة غير متاحة على هذا المتصفح')}}
 /* navigation */
 const go=(t,o)=>{V=Object.assign({t},o||{});render();scrollTo(0,0)};
@@ -132,8 +133,8 @@ function addItem(k,c){const v=document.getElementById('nn').value.trim();if(!v)r
 function fcard(f){const e=V.edit==f.id,cf=V.cf==f.id;return `<div class="fi">${e?`<input type="text" id="rn" value="${esc(f.name)}"><div class="row"><button class="btn sm" onclick="ren('f','${f.id}')">حفظ</button><button class="btn g sm" onclick="V.edit=0;render()">إلغاء</button></div>`:`<b>${esc(f.name)}</b><span>${sz(f.size)} · ${new Date(f.d).toLocaleDateString('ar-EG')}${f.m?' · '+mlabel(f.m):''}</span>
 <div class="row"><button class="btn g sm" onclick="view('${f.id}')">عرض</button><button class="btn g sm" onclick="V.edit='${f.id}';render()">تعديل</button><button class="btn g sm" onclick="share('${f.id}')">مشاركة</button><button class="btn d sm" onclick="${cf?`delF('${f.id}')`:`V.cf='${f.id}';render()`}">${cf?'تأكيد الحذف':'حذف'}</button></div>`}</div>`}
 function ren(k,id){const v=document.getElementById('rn').value.trim();if(!v)return;if(k=='f')S.files.find(f=>f.id==id).name=v;else{const i=item(id);(i.k=='d'?S.docs:S.recs).find(x=>x.id==id).name=v}lg('إعادة تسمية',v);V.edit=0;save();render()}
-function delF(id){const f=S.files.find(x=>x.id==id);S.files=S.files.filter(x=>x.id!=id);delete mem[id];tx('readwrite',s=>s.delete(id)).catch(()=>0);lg('حذف ملف',f.name);V.cf=0;save();render()}
-function delI(id){const i=item(id);S.docs=S.docs.filter(x=>x.id!=id);S.recs=S.recs.filter(x=>x.id!=id);S.files.filter(f=>f.ref==id).forEach(f=>{delete mem[f.id];tx('readwrite',s=>s.delete(f.id)).catch(()=>0)});S.files=S.files.filter(f=>f.ref!=id);lg('حذف بند',i.name);save();V=i.k=='r'?{t:'recs'}:{t:'files',c:i.cat};render()}
+function delF(id){const f=S.files.find(x=>x.id==id);S.files=S.files.filter(x=>x.id!=id);delete mem[id];QG.remove(id);tx('readwrite',s=>s.delete(id)).catch(()=>0);lg('حذف ملف',f.name);V.cf=0;save();render()}
+function delI(id){const i=item(id);S.docs=S.docs.filter(x=>x.id!=id);S.recs=S.recs.filter(x=>x.id!=id);S.files.filter(f=>f.ref==id).forEach(f=>{delete mem[f.id];QG.remove(f.id);tx('readwrite',s=>s.delete(f.id)).catch(()=>0)});S.files=S.files.filter(f=>f.ref!=id);lg('حذف بند',i.name);save();V=i.k=='r'?{t:'recs'}:{t:'files',c:i.cat};render()}
 function itemPage(){const i=item(V.i);if(!i)return go('home'),'';const isR=i.k=='r',y=V.y||Y,m=V.m,list=isR?(m=='all'||!m?fl(i.id):fl(i.id,m)):fl(i.id);
 const hd=V.edit==i.id?`<div class="card"><input type="text" id="rn" value="${esc(i.name)}"><div class="row" style="margin-top:8px"><button class="btn sm" onclick="ren('i','${i.id}')">حفظ</button><button class="btn g sm" onclick="V.edit=0;render()">إلغاء</button></div></div>`:'';
 return `${head(esc(i.name),isR?'السجلات الشهرية':CATS[i.cat],1)}${hd}
@@ -158,19 +159,21 @@ function fac(){const F=[['name','اسم المنشأة'],['addr','العنوان
 return `${head('بيانات المنشأة','تفاصيلها وصورتها',1)}<div class="card"><div class="form">${F.map(x=>`<label class="f">${x[1]}<input type="text" data-k="${x[0]}" value="${esc(S.fac[x[0]])}"></label>`).join('')}</div><button class="btn" style="width:100%" onclick="saveF()">حفظ البيانات</button></div>`}
 function saveF(){document.querySelectorAll('[data-k]').forEach(e=>S.fac[e.dataset.k]=e.value.trim());lg('تعديل بيانات المنشأة','تم حفظ البيانات');save();toast('تم الحفظ');render()}
 function log(){return `${head('سجل التغييرات','وقت الإجراء وصاحبه',1)}${S.log.map(l=>`<div class="fi"><b>${esc(l.t)}</b><span>${esc(l.d)}<br>${new Date(l.at).toLocaleString('ar-EG')}</span></div>`).join('')||'<div class="empty">لا توجد تغييرات بعد</div>'}`}
-function bak(){return `${head('النسخ الاحتياطي','',1)}<div class="card"><b>تصدير نسخة كاملة</b><p style="color:var(--mut);font-size:13px">تشمل بيانات الموقع والسجلات الإلكترونية وفحوصات صفحة الفحص (بدون محتوى الملفات المرفوعة، فهي تبقى على هذا الجهاز). خد نسخة بعد كل تعبئة مهمة واحتفظ بها في مكان آمن (واتساب، جوجل درايف).</p>
+function bak(){return `${head('النسخ الاحتياطي','',1)}<div class="card"><b>تصدير نسخة كاملة</b><p style="color:var(--mut);font-size:13px">البيانات محفوظة تلقائيًا في المخزن الأونلاين، والنسخة دي احتياطية إضافية على جهازك. زرار «رفع ملفات هذا الجهاز للمخزن» بينقل الملف. اللي رفعتها قبل الربط، مرة واحدة من الجهاز اللي رفعتها منه. خد نسخة بعد كل تعبئة مهمة واحتفظ بها في مكان آمن (واتساب، جوجل درايف).</p>
 <div class="row"><button class="btn" onclick="expoFile()">⬇ تنزيل ملف النسخة</button><button class="btn g" onclick="expo()">نسخ كنص</button></div>
 <textarea id="bx" rows="5" style="margin-top:10px" placeholder="الصق نسخة سابقة هنا للاستيراد"></textarea>
 <div class="row" style="margin-top:8px"><button class="btn g" onclick="impo()">استيراد من النص</button><label class="btn g">استيراد من ملف<input type="file" accept=".json,application/json" hidden onchange="impoFile(this.files[0])"></label></div>
+<div class="row" style="margin-top:10px"><button class="btn g" onclick="migF()">⬆ رفع ملفات هذا الجهاز للمخزن</button></div>
 <p style="color:var(--mut);font-size:12px">الاستيراد بيستبدل البيانات الحالية على هذا الجهاز بالنسخة.</p></div>`}
 const bkAll=()=>{const o={v:2,at:Date.now(),ls:{}};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^(qg1$|qgf\||ghee-db1$)/.test(k))o.ls[k]=localStorage.getItem(k)}return JSON.stringify(o)};
 function expo(){const t=document.getElementById('bx');t.value=bkAll();t.select();try{document.execCommand('copy');toast('تم النسخ')}catch(e){}}
 function expoFile(){try{const b=new Blob([bkAll()],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='نسخة-دليل-الجودة-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();toast('تم تجهيز الملف للتنزيل')}catch(e){toast('تعذر التنزيل، استخدم النسخ كنص')}}
 function applyBk(txt){try{const x=JSON.parse(txt);if(x.ls){Object.keys(x.ls).forEach(k=>{if(/^(qg1$|qgf\||ghee-db1$)/.test(k))localStorage.setItem(k,x.ls[k])});toast('تم الاستيراد');setTimeout(()=>location.reload(),600)}else if(x.docs&&x.recs){S=Object.assign(def(),x,{files:x.files||[]});lg('استيراد نسخة','تم الاستيراد');save();toast('تم الاستيراد');render()}else throw 0}catch(e){toast('النسخة غير صالحة')}}
+async function migF(){let ok=0,miss=0;for(const f of S.files){const b=mem[f.id]||await tx('readonly',s=>s.get(f.id)).catch(()=>null);if(!b){miss++;continue}try{await QG.upload(f.id,b);ok++}catch(e){miss++}}toast('تم رفع '+ar(ok)+' ملف'+(miss?'، وتعذر '+ar(miss):''))}
 const impo=()=>applyBk(document.getElementById('bx').value);
 function impoFile(f){if(!f)return;const r=new FileReader();r.onload=()=>applyBk(r.result);r.readAsText(f)}
 function set(){return `${head('الإعدادات','',1)}<div class="card"><b>المظهر</b><div class="row" style="margin:10px 0"><button class="btn ${S.theme=='light'?'':'g'}" style="flex:1" onclick="theme('light')">فاتح</button><button class="btn ${S.theme=='dark'?'':'g'}" style="flex:1" onclick="theme('dark')">داكن</button></div></div>
-<div class="card" style="margin-top:12px"><b>مسح البيانات</b><p style="color:var(--mut);font-size:13px">يحذف كل البنود والملفات من هذا الجهاز نهائياً.</p><button class="btn d" onclick="${V.cf=='all'?'wipe()':`V.cf='all';render()`}">${V.cf=='all'?'تأكيد المسح':'مسح كل البيانات'}</button></div>`}
+<div class="card" style="margin-top:12px"><b>مسح البيانات</b><p style="color:var(--mut);font-size:13px">يحذف كل البنود والملفات من هذا الجهاز نهائياً.</p><button class="btn d" onclick="${V.cf=='all'?'wipe()':`V.cf='all';render()`}">${V.cf=='all'?'تأكيد المسح':'مسح كل البيانات (من المخزن أيضًا)'}</button></div>`}
 function theme(t){S.theme=t;save();render()}
 function wipe(){S=def();mem={};try{indexedDB.deleteDatabase('qg')}catch(e){}save();V={t:'home'};render()}
 const PG={home,files,recs,item:itemPage,up,alerts:alertsP,search,more,fac,log,bak,set};
