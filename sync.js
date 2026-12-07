@@ -144,7 +144,9 @@
     });
     if (!r.ok) throw new Error('bad');
     setSess(await r.json(), email);
-    var rr = await api('GET', '/rest/v1/roles?select=role'), a = await rr.json();
+    var rr = await api('GET', '/rest/v1/roles?select=role');
+    if (!rr.ok) { logout(true); throw new Error('rolefail:' + rr.status); }
+    var a = await rr.json();
     role = (a && a[0] && a[0].role) || 'none';
     if (role === 'none') { logout(true); throw new Error('norole'); }
     js('qg-role', role);
@@ -207,7 +209,7 @@
         await login(document.getElementById('qg-u').value, document.getElementById('qg-p').value);
         sessionStorage.setItem('qg-rl', Date.now()); location.reload();
       } catch (er) {
-        e.textContent = er.message === 'norole' ? 'هذا الحساب غير مصرح له بالدخول.' : er.message === 'bad' ? 'اسم المستخدم أو كلمة السر غير صحيحة.' : 'تعذر الاتصال. تأكد من الإنترنت وحاول مرة أخرى.';
+        e.textContent = er.message.indexOf('rolefail') === 0 ? 'تعذر قراءة الصلاحيات من المخزن (' + er.message.split(':')[1] + '). شغّل كود الـ grant في SQL Editor.' : er.message === 'norole' ? 'الحساب غير مضاف في جدول الصلاحيات (roles) بنفس الإيميل.' : er.message === 'bad' ? 'اسم المستخدم أو كلمة السر غير صحيحة.' : 'تعذر الاتصال. تأكد من الإنترنت وحاول مرة أخرى.';
         b.disabled = false; b.textContent = 'دخول';
       }
     });
