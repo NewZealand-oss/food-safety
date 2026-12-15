@@ -122,6 +122,6 @@ app.addEventListener('input',e=>{const t=e.target;if(!CUR)return;if(t.dataset.m)
 app.addEventListener('click',e=>{const t=e.target.closest('td.yn');if(!t||!CUR)return;const n=t.dataset.s==''?'✓':t.dataset.s=='✓'?'✗':'';t.dataset.s=n;t.textContent=n;put(t.dataset.k,n)});
 app.addEventListener('focusin',e=>{const t=e.target;if(!CUR||!t.dataset||!t.dataset.h||t.innerText.trim())return;const d=new Date();let v='';if(t.dataset.h=='التاريخ')v=AR[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1);else if(t.dataset.h=='الوقت')v=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');if(v){t.textContent=v;put(t.dataset.k,v);const r=document.createRange();r.selectNodeContents(t);const g=getSelection();g.removeAllRanges();g.addRange(r)}});
 app.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target;if(!t.dataset||!t.dataset.k&&!t.dataset.m)return;e.preventDefault();const all=[...app.querySelectorAll('td[contenteditable=true]')],i=all.indexOf(t);if(i>-1&&all[i+1])all[i+1].focus();else t.blur()});
-function route(){const x=R.find(r=>r.id==location.hash.slice(1));x?form(x):list();if(x&&AUTOPRINT)setTimeout(()=>window.print(),400);AUTOPRINT=false}
+function route(){const [id,ym]=location.hash.slice(1).split('@');if(ym){[Y,Mo]=ym.split('-').map(Number);history.replaceState(null,'','#'+id)}const x=R.find(r=>r.id==id);x?form(x):list();if(x&&AUTOPRINT)setTimeout(()=>window.print(),400);AUTOPRINT=false}
 addEventListener('hashchange',route);route();
 </script></body></html>
