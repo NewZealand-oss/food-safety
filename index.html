@@ -109,7 +109,14 @@ const idb=new Promise((ok,no)=>{try{const r=indexedDB.open('qg',1);r.onupgradene
 const tx=async(m,fn)=>{const d=await idb;return new Promise((ok,no)=>{const t=d.transaction('f',m),q=fn(t.objectStore('f'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no()})};
 const blob=async id=>mem[id]||await tx('readonly',s=>s.get(id)).catch(()=>null);
 async function put(ref,m,files){for(const f of files){const id='f'+Date.now()+Math.random().toString(36).slice(2,6);mem[id]=f;try{await tx('readwrite',s=>s.put(f,id))}catch(e){}S.files.push({id,ref,m,name:f.name,size:f.size,d:Date.now(),type:f.type});lg('إضافة ملف',f.name+' - '+item(ref).name)}save();toast('تم حفظ الملف');render()}
-async function view(id){const b=await blob(id);if(!b)return toast('الملف غير متاح على هذا الجهاز');window.open(URL.createObjectURL(b),'_blank')}
+async function view(id){const b=await blob(id);if(!b)return toast('الملف غير متاح على هذا الجهاز');const n=(S.files.find(x=>x.id==id)||{}).name||'file';if(/\.docx$/i.test(n))return viewWord(b,n);if(/\.docm?$/i.test(n))return dl(b,n);window.open(URL.createObjectURL(b),'_blank')}
+function dl(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();a.remove();toast('تم تنزيل الملف، افتحه ببرنامج Word')}
+const loadMammoth=()=>window.mammoth?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js';e.onload=ok;e.onerror=()=>{e.remove();no()};document.head.appendChild(e)});
+async function viewWord(b,n){let h;try{await loadMammoth();h=(await mammoth.convertToHtml({arrayBuffer:await b.arrayBuffer()})).value}catch(e){return dl(b,n)}
+const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:9500;background:#f4f2ea;display:flex;flex-direction:column;padding:28px 8px 8px;gap:8px';
+d.innerHTML='<div style="display:flex;gap:8px"><button class="btn sm">✕ إغلاق</button><button class="btn g sm">⇩ تنزيل</button><button class="btn g sm">🖨 طباعة</button></div><iframe sandbox="allow-same-origin allow-modals" style="flex:1;border:1px solid #ddd7c8;background:#fff;border-radius:10px"></iframe>';
+const [x,y,z]=d.querySelectorAll('button'),f=d.querySelector('iframe');x.onclick=()=>d.remove();y.onclick=()=>dl(b,n);z.onclick=()=>{f.contentWindow.focus();f.contentWindow.print()};
+f.srcdoc='<meta charset="utf-8"><style>body{font-family:Tahoma,sans-serif;line-height:1.8;padding:16px;margin:0}table{border-collapse:collapse;width:100%}td,th{border:1px solid #888;padding:4px}img{max-width:100%}</style><body dir="auto">'+h;document.body.appendChild(d)}
 async function share(id){const b=await blob(id),f=S.files.find(x=>x.id==id);if(!b)return toast('الملف غير متاح');try{await navigator.share({files:[new File([b],f.name,{type:f.type})]})}catch(e){toast('المشاركة غير متاحة على هذا المتصفح')}}
 /* navigation */
 const go=(t,o)=>{V=Object.assign({t},o||{});render();scrollTo(0,0)};
