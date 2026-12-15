@@ -87,6 +87,7 @@ files:[],log:[],theme:''});
 let S=(()=>{try{const x=JSON.parse(localStorage.getItem('qg1'));if(x&&x.docs)return x}catch(e){}return def()})();
 const REN={'سجل متابعة الفرابيل':'سجل متابعة الفلاتر والمغناطيس (الأجسام الغريبة)','سجل متابعة إبرة الخياطة':'سجل متابعة الزجاج والبلاستيك الهش'};S.recs.forEach(r=>{if(REN[r.name])r.name=REN[r.name]});
 if(!S.v2){const d0=def();d0.docs.forEach(x=>{if(!S.docs.some(y=>y.id==x.id))S.docs.push(x)});d0.recs.forEach(x=>{if(!S.recs.some(y=>y.id==x.id))S.recs.push(x)});S.v2=1;try{localStorage.setItem('qg1',JSON.stringify(S))}catch(e){}}
+S.recs.forEach(r=>{if(r.id=='r4'||r.id=='r8')r.p='النظافة والتطهير'});
 const NA=['سنوي','عند الحدوث','لكل تشغيلة','لكل شحنة'];
 let V={t:'home'},P=[],mem={},Y=new Date().getFullYear();
 const save=()=>{try{localStorage.setItem('qg1',JSON.stringify(S))}catch(e){}};
@@ -119,8 +120,8 @@ const [x,y,z]=d.querySelectorAll('button'),f=d.querySelector('iframe');x.onclick
 f.srcdoc='<meta charset="utf-8"><style>body{font-family:Tahoma,sans-serif;line-height:1.8;padding:16px;margin:0}table{border-collapse:collapse;width:100%}td,th{border:1px solid #888;padding:4px}img{max-width:100%}</style><body dir="auto">'+h;document.body.appendChild(d)}
 async function share(id){const b=await blob(id),f=S.files.find(x=>x.id==id);if(!b)return toast('الملف غير متاح');try{await navigator.share({files:[new File([b],f.name,{type:f.type})]})}catch(e){toast('المشاركة غير متاحة على هذا المتصفح')}}
 /* navigation */
-const go=(t,o)=>{V=Object.assign({t},o||{});render();scrollTo(0,0)};
-const back=()=>{const i=item(V.i);V=V.t=='item'?(i&&i.k=='r'?{t:'recs'}:{t:'files',c:i?i.cat:0}):{t:'more'};render()};
+const go=(t,o)=>{keep();const d=depth()+1;V=Object.assign({t},o||{});history.pushState({V,y:0,d},'');render();scrollTo(0,0);keep()};
+const back=()=>{if(depth()>0)return history.back();const i=item(V.i);V=V.t=='item'?(i&&i.k=='r'?{t:'recs'}:{t:'files',c:i?i.cat:0}):{t:'more'};render()};
 function nav(){const n=alerts().length,T=[['home','⌂','الرئيسية'],['files','▤','الملفات'],['recs','☰','السجلات'],['alerts','⚑','التنبيهات'],['more','⋯','المزيد']];const cur=V.t=='item'?(item(V.i)&&item(V.i).k=='r'?'recs':'files'):['up','search'].includes(V.t)?'home':['fac','log','bak','set'].includes(V.t)?'more':V.t;
 return `<img src="${LOGO}" alt="" style="width:100%;max-width:120px;margin:0 auto 10px;display:block" class="nl">`+T.map(x=>`<button class="${cur==x[0]?'on':''}" onclick="go('${x[0]}')"><span>${x[1]}</span>${x[2]}${x[0]=='alerts'&&n?`<em class="badge">${ar(n)}</em>`:''}</button>`).join('')}
 const head=(t,sub,bk)=>`<header>${bk?'<button class="ic" onclick="back()">→</button>':''}<img src="${LOGO}" alt="" style="height:40px;width:auto;flex:none;object-fit:contain">&nbsp;<h1>${t}${sub?`<small>${sub}</small>`:''}</h1><button class="ic" onclick="go('search')">⌕</button><button class="ic" onclick="window.print()" title="طباعة">🖨</button></header>`;
@@ -180,8 +181,30 @@ function set(){return `${head('الإعدادات','',1)}<div class="card"><b>ا
 function theme(t){S.theme=t;save();render()}
 function wipe(){S=def();mem={};try{indexedDB.deleteDatabase('qg')}catch(e){}save();V={t:'home'};render()}
 const PG={home,files,recs,item:itemPage,up,alerts:alertsP,search,more,fac,log,bak,set};
-function render(){const r=document.documentElement;S.theme?r.setAttribute('data-theme',S.theme):r.removeAttribute('data-theme');document.getElementById('nav').innerHTML=nav();document.getElementById('main').innerHTML=PG[V.t]();if(V.t=='search'){const q=document.getElementById('q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
-render();
+function render(){const r=document.documentElement;S.theme?r.setAttribute('data-theme',S.theme):r.removeAttribute('data-theme');document.getElementById('nav').innerHTML=nav();document.getElementById('main').innerHTML=PG[V.t]();arrange();if(V.t=='search'){const q=document.getElementById('q');q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
+/* remember place + reorder */
+history.scrollRestoration='manual';
+const depth=()=>(history.state&&history.state.d)||0;
+function keep(){const st={V,y:scrollY,d:depth()};history.replaceState(st,'');try{sessionStorage.setItem('qg-nav',JSON.stringify(st))}catch(e){}}
+let kt;addEventListener('scroll',()=>{clearTimeout(kt);kt=setTimeout(keep,120)});
+addEventListener('pagehide',keep);
+document.addEventListener('click',()=>setTimeout(keep,0));
+addEventListener('popstate',e=>{if(!e.state)return;V=e.state.V;render();scrollTo(0,e.state.y||0)});
+function arrange(){if(!['home','files','recs'].includes(V.t))return;const m=document.getElementById('main'),groups=[];
+m.querySelectorAll('button.li').forEach(b=>{const g=groups[groups.length-1];if(g&&g[g.length-1].nextElementSibling===b)g.push(b);else groups.push([b])});
+S.order=S.order||{};
+groups.forEach(g=>{let h=g[0].previousElementSibling;while(h&&h.tagName!='H2')h=h.previousElementSibling;
+const gk=V.t+'|'+(V.c||0)+'|'+(h?h.textContent:''),o=S.order[gk]||[],key=b=>b.getAttribute('onclick'),pos=b=>{const i=o.indexOf(key(b));return i<0?1e6:i};
+const sorted=[...g].sort((a,b)=>pos(a)-pos(b)),mark=document.createComment('');g[0].before(mark);sorted.forEach(b=>mark.before(b));mark.remove();
+if(V.sort)sorted.forEach((b,i)=>{const c=document.createElement('span');c.style.cssText='display:flex;gap:6px';
+[['▲',-1],['▼',1]].forEach(([t,d])=>{const a=document.createElement('span');a.className='btn g sm';a.textContent=t;if(!sorted[i+d])a.style.opacity=.3;
+a.onclick=e=>{e.stopPropagation();e.preventDefault();const j=i+d;if(!sorted[j])return;const k=sorted.map(key);[k[i],k[j]]=[k[j],k[i]];S.order[gk]=k;save();const y=scrollY;render();scrollTo(0,y)};c.appendChild(a)});
+b.lastElementChild.replaceWith(c);b.onclick=null;b.setAttribute('data-sorting','1')})});
+const role=window.QG&&QG.role();if(groups.length&&role!='viewer'){const t=document.createElement('button');t.className='btn g sm';t.style.marginBottom='10px';t.textContent=V.sort?'✓ تم الترتيب':'↕ ترتيب';
+t.onclick=()=>{V.sort=!V.sort;const y=scrollY;render();scrollTo(0,y)};const first=groups[0][0];let at=m.querySelector('button.li');while(at.previousElementSibling&&at.previousElementSibling.tagName=='H2')at=at.previousElementSibling;at.before(t)}}
+document.addEventListener('click',e=>{if(e.target.closest('[data-sorting]')&&!e.target.closest('.btn')){e.stopPropagation();e.preventDefault()}},true);
+{let st=history.state;if(!st){try{st=JSON.parse(sessionStorage.getItem('qg-nav'))}catch(e){}if(st)st.d=0}
+if(st&&st.V&&PG[st.V.t]&&!(st.V.t=='item'&&!item(st.V.i))){V=st.V;render();scrollTo(0,st.y||0);history.replaceState(st,'')}else render()}
 </script>
 </body>
 </html>
