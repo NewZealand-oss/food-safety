@@ -32,6 +32,7 @@ th,td{border:1px solid #000;padding:4px;text-align:center}th{background:#e9e9e9}
 [data-date]::after,[data-period]::after{content:'📅';font-size:10px;opacity:.5;margin-inline-start:4px}
 .dp{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0}
 @media print{[data-date]::after,[data-period]::after{content:none}.dp{display:none}}
+td[data-date]::after{content:none}td[data-date]{white-space:nowrap}
 </style><script src="sync.js"></script>
 </head><body><div class="wrap" id="app"></div>
 <script>
@@ -86,8 +87,9 @@ let CUR=null,DATA={},stt,svt;
 const st=t=>{const e=document.getElementById('st');if(e){e.textContent=t;clearTimeout(stt);stt=setTimeout(()=>e.textContent='',1800)}};
 function sv(f){clearTimeout(svt);const run=()=>{try{localStorage.setItem(KEY(CUR.id),JSON.stringify(DATA));st('✓ تم الحفظ تلقائيًا')}catch(e){st('تعذر الحفظ على هذا المتصفح')}};f?run():svt=setTimeout(run,250)}
 addEventListener('pagehide',()=>{if(CUR)sv(1)});
-function dflt(x,i,j){if(x.pre&&x.pre[i]!==undefined){const p=x.pre[i];return Array.isArray(p)?(p[j]||''):(j==0?p:'')}const f=x.f=='يومي'?days():(x.f=='أسبوعي'&&x.id!='x6')?weeks():null;return j==0&&f&&f[i]?f[i]:''}
-const nrows=x=>DATA.rows||(x.pre?x.pre.length:(x.f=='يومي'?dim():x.r));
+const byDay=x=>!x.pre&&(x.f=='يومي'||((x.f=='لكل تشغيلة'||x.f=='لكل شحنة')&&x.c[0]=='التاريخ'));
+function dflt(x,i,j){if(x.pre&&x.pre[i]!==undefined){const p=x.pre[i];return Array.isArray(p)?(p[j]||''):(j==0?p:'')}const f=byDay(x)?days():(x.f=='أسبوعي'&&x.id!='x6')?weeks():null;return j==0&&f&&f[i]?f[i]:''}
+const nrows=x=>DATA.rows||(x.pre?x.pre.length:(byDay(x)?dim():x.r));
 function rowsHtml(x){let h='';for(let i=0;i<nrows(x);i++){h+=`<tr><td>${i+1}</td>`+x.c.map((c,j)=>{const k=i+','+j,v=DATA.v&&DATA.v[k]!==undefined?DATA.v[k]:dflt(x,i,j);return YN.has(c)?`<td class="yn" data-k="${k}" data-s="${esc(v)}">${esc(v)}</td>`:`<td contenteditable="true" class="${x.pre&&j==0?'pre':''}" data-k="${k}" data-h="${esc(c)}">${esc(v)}</td>`}).join('')+'</tr>'}return h}
 function cnt(x){try{const d=JSON.parse(localStorage.getItem(KEY(x.id)))||{},r=new Set();Object.keys(d.v||{}).forEach(k=>{const [i,j]=k.split(',').map(Number);if(d.v[k]&&!(d.v[k]===dflt(x,i,j)))r.add(i)});return r.size}catch(e){return 0}}
 function list(){CUR=null;const rs=R.filter(x=>!QS||x.n.includes(QS)||x.p.includes(QS));const g=(GB=='f'?FQ:PR).map(q=>[q,rs.filter(x=>(GB=='f'?x.f:x.p)==q)]).filter(x=>x[1].length);
@@ -112,14 +114,20 @@ i.onclick=()=>{try{i.showPicker()}catch(e){}};
 i.onchange=()=>{const v=i.value;if(el.dataset.period){if(v)setM(v.slice(0,7));return}
 let t='';if(v){const [y,m,d]=v.split('-').map(Number);t=el.dataset.h=='التاريخ'?AR[new Date(y,m-1,d).getDay()]+' '+d+'/'+m:d+'/'+m+'/'+y}
 el.firstChild&&el.firstChild!==i?el.firstChild.textContent=t:el.insertBefore(document.createTextNode(t),i);
-if(el.dataset.k)put(el.dataset.k,t);else{DATA.m=DATA.m||{};DATA.m[el.dataset.m]=t;sv()}};
+if(el.dataset.k){const [r,c]=el.dataset.k.split(',');if(CUR.c[c]=='تاريخ الانتهاء'&&DATA.auto)delete DATA.auto[r];put(el.dataset.k,t);autoBatch(el.dataset.k)}else{DATA.m=DATA.m||{};DATA.m[el.dataset.m]=t;sv()}};
 el.appendChild(i)})}
 function redraw(){document.getElementById('tb').innerHTML=rowsHtml(CUR);addPickers()}
 function addRow(){DATA.rows=nrows(CUR)+1;redraw();sv(1)}
 function delRow(){const n=nrows(CUR);if(n<2)return;DATA.rows=n-1;Object.keys(DATA.v||{}).forEach(k=>{if(+k.split(',')[0]>=n-1)delete DATA.v[k]});redraw();sv(1)}
 function clr(){const b=document.getElementById('clr');if(b.dataset.c){DATA={};try{localStorage.removeItem(KEY(CUR.id))}catch(e){}form(CUR)}else{b.dataset.c=1;b.textContent='تأكيد المسح؟';setTimeout(()=>{b.dataset.c='';b.textContent='مسح بيانات الشهر'},3000)}}
 const put=(k,v)=>{DATA.v=DATA.v||{};DATA.v[k]=v;sv()};
-app.addEventListener('input',e=>{const t=e.target;if(!CUR)return;if(t.dataset.m){DATA.m=DATA.m||{};DATA.m[t.dataset.m]=t.innerText.trim();sv()}else if(t.dataset.k)put(t.dataset.k,t.innerText.trim())});
+function autoBatch(k){const [i,j]=k.split(',').map(Number),h=CUR.c[j],b=CUR.c.indexOf('رقم التشغيلة'),p=CUR.c.indexOf('تاريخ الإنتاج'),e=CUR.c.indexOf('تاريخ الانتهاء');if(p<0||e<0||(j!=b&&j!=p))return;
+const val=c=>{const q=i+','+c;return DATA.v&&DATA.v[q]!==undefined?DATA.v[q]:dflt(CUR,i,c)};
+const set=(c,v)=>{const q=i+','+c;put(q,v);const td=app.querySelector('td[data-k="'+q+'"]');if(!td)return;const t=td.firstChild;t&&t.nodeType==3?t.textContent=v:td.insertBefore(document.createTextNode(v),t)};
+if(!val(j))return;
+if(j==b&&(!DATA.v||DATA.v[i+','+p]===undefined)){const m=/(\d+)\/(\d+)/.exec(val(0));if(m)set(p,(+m[1])+'/'+(+m[2])+'/'+Y)}
+const m=/^(\d+)\/(\d+)\/(\d{4})$/.exec(val(p));if(m&&(!DATA.v||DATA.v[i+','+e]===undefined||DATA.auto&&DATA.auto[i])){set(e,(+m[1])+'/'+(+m[2])+'/'+(+m[3]+2));DATA.auto=DATA.auto||{};DATA.auto[i]=1}}
+app.addEventListener('input',e=>{const t=e.target;if(!CUR)return;if(t.dataset.m){DATA.m=DATA.m||{};DATA.m[t.dataset.m]=t.innerText.trim();sv()}else if(t.dataset.k){const [r,c]=t.dataset.k.split(',');if(CUR.c[c]=='تاريخ الانتهاء'&&DATA.auto)delete DATA.auto[r];put(t.dataset.k,t.innerText.trim());autoBatch(t.dataset.k)}});
 app.addEventListener('click',e=>{const t=e.target.closest('td.yn');if(!t||!CUR)return;const n=t.dataset.s==''?'✓':t.dataset.s=='✓'?'✗':'';t.dataset.s=n;t.textContent=n;put(t.dataset.k,n)});
 app.addEventListener('focusin',e=>{const t=e.target;if(!CUR||!t.dataset||!t.dataset.h||t.innerText.trim())return;const d=new Date();let v='';if(t.dataset.h=='التاريخ')v=AR[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1);else if(t.dataset.h=='الوقت')v=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');if(v){t.textContent=v;put(t.dataset.k,v);const r=document.createRange();r.selectNodeContents(t);const g=getSelection();g.removeAllRanges();g.addRange(r)}});
 app.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target;if(!t.dataset||!t.dataset.k&&!t.dataset.m)return;e.preventDefault();const all=[...app.querySelectorAll('td[contenteditable=true]')],i=all.indexOf(t);if(i>-1&&all[i+1])all[i+1].focus();else t.blur()});
