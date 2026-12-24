@@ -26,8 +26,8 @@ th,td{border:1px solid #000;padding:4px;text-align:center}th{background:#e9e9e9}
 .v{display:inline-block;min-width:110px;border-bottom:1px solid #000;text-align:center;font-weight:700}
 .note{font-size:11px;margin-top:6px}
 .sheet{overflow-x:auto}td.pre{text-align:right;min-width:220px;font-size:11.5px}
-@page{size:A4 landscape;margin:10mm}
-@media print{td[contenteditable]:focus,.v[contenteditable]:focus{outline:0;background:none}body{background:#fff}.noprint{display:none!important}.wrap{padding:0;max-width:none}.sheet{border:0;padding:0}thead{display:table-header-group}tr{page-break-inside:avoid}}
+@page{size:A4 landscape;margin:0}
+@media print{td[contenteditable]:focus,.v[contenteditable]:focus{outline:0;background:none}body{background:#fff}.noprint{display:none!important}.wrap{padding:0;max-width:none}.sheet{border:0;padding:10mm;box-decoration-break:clone;-webkit-box-decoration-break:clone}thead{display:table-header-group}tr{page-break-inside:avoid}}
 [data-date],[data-period]{position:relative;cursor:pointer}
 [data-date]::after,[data-period]::after{content:'📅';font-size:10px;opacity:.5;margin-inline-start:4px}
 .dp{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0}
