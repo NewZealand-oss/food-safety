@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>حاسبة الخام</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet"><style>
+:root{--bg:#f4f2ea;--card:#fcfbf5;--ink:#241a3a;--mut:#6d6784;--pri:#4f2b8a;--soft:#ece6f7;--line:#ddd7c8;--bad:#b8362b;--badbg:#fbe6e3;--ok:#1f8a5b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12101a;--card:#1c1928;--ink:#efeaf8;--mut:#a29bb8;--pri:#7a4fd0;--soft:#2a2440;--line:#342e4a;--bad:#ff8b7e;--badbg:#3a1f22;--ok:#4cc790;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12101a;--card:#1c1928;--ink:#efeaf8;--mut:#a29bb8;--pri:#7a4fd0;--soft:#2a2440;--line:#342e4a;--bad:#ff8b7e;--badbg:#3a1f22;--ok:#4cc790;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,sans-serif;min-height:100%}
+.shell{display:grid;grid-template-columns:190px 1fr;max-width:1020px;margin:0 auto;min-height:100vh}
+nav{padding:20px 12px;position:sticky;top:0;align-self:start}
+nav b{display:block;font-size:12px;color:var(--mut);margin:0 8px 12px;letter-spacing:1px}
+nav button{display:flex;gap:10px;width:100%;align-items:center;padding:11px 12px;margin-bottom:6px;border:1px solid transparent;border-radius:14px;background:none;color:var(--ink);font:inherit;font-size:15px;cursor:pointer;text-align:right}
+nav button.on{background:var(--card);border-color:var(--pri);color:var(--pri);font-weight:800}
+.badge{background:var(--bad);color:#fff;border-radius:99px;font-size:11px;padding:0 7px;margin-inline-start:auto}
+main{padding:20px 18px 40px;min-width:0}
+header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+header h1{font-size:19px;margin:0;flex:1}
+header small{display:block;font-size:11px;color:var(--mut);font-weight:400}
+.ic{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;width:40px;height:40px;font-size:17px;cursor:pointer}
+h2{font-size:17px;margin:22px 0 10px}
+.hero{background:linear-gradient(135deg,#3c1f6e,#5a31a0);color:#fff;border-radius:22px;padding:24px}
+.hero small{background:rgba(255,255,255,.15);border-radius:99px;padding:2px 10px;font-size:11px}
+.hero h1{font-size:26px;margin:12px 0 8px;line-height:1.5}
+.hero p{margin:0 0 16px;opacity:.85;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;border-radius:12px;padding:11px 16px;background:var(--pri);color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;gap:6px;align-items:center;justify-content:center}
+.btn.g{background:var(--soft);color:var(--pri)}
+.hero .btn{background:#fff;color:#3c1f6e}.hero .btn.g{background:rgba(255,255,255,.18);color:#fff}
+.btn.d{background:var(--badbg);color:var(--bad)}
+.btn.sm{padding:8px 12px;font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.big{font-size:40px;font-weight:800;line-height:1.2}
+.bar{height:8px;background:var(--soft);border-radius:9px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--pri)}
+.li{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:8px;color:var(--ink);font:inherit;text-align:right;cursor:pointer}
+.li:hover{border-color:var(--pri)}
+.li .t{flex:1;min-width:0}.li .t b{display:block;font-size:14px}.li .t span{font-size:12px;color:var(--mut)}
+.ii{width:34px;height:34px;border-radius:10px;background:var(--soft);display:grid;place-items:center;flex:none}
+.li.bad .ii{background:var(--badbg)}
+.tabs{display:flex;gap:6px;overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;margin-bottom:14px}
+.tabs button{border:0;background:none;color:var(--ink);font:inherit;font-size:13px;padding:8px 14px;border-radius:12px;white-space:nowrap;cursor:pointer}
+.tabs button.on{background:var(--pri);color:#fff}
+.mg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.mg button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--ink);font:inherit;cursor:pointer;text-align:right}
+.mg button.on{background:var(--soft);border-color:var(--pri)}.mg span{display:block;font-size:12px;color:var(--mut)}
+.mg button.has span{color:var(--ok)}
+input[type=text],input[type=search],select,textarea{width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:11px;font:inherit;font-size:14px}
+label.f{display:block;font-size:12px;color:var(--mut);margin-bottom:10px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.empty{text-align:center;color:var(--mut);padding:28px 10px;border:1px dashed var(--line);border-radius:16px}
+.fi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.fi b{display:block;word-break:break-all;font-size:14px}.fi span{font-size:12px;color:var(--mut)}
+.fi .row{margin-top:10px}
+#toast{position:fixed;bottom:calc(80px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:#241a3a;color:#fff;padding:10px 18px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:9}
+#toast.on{opacity:1}
+main{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px;min-width:820px}
+th{background:var(--pri);color:#fff;padding:8px 6px;font-weight:600}td{border:1px solid var(--line);padding:3px;text-align:center}
+td input{width:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-size:13px;text-align:center;padding:7px 2px}
+td.in{background:var(--soft)}td.o{background:var(--card);font-weight:600}tfoot td{background:var(--soft);font-weight:800;padding:8px}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}.kp div{background:rgba(255,255,255,.14);border-radius:14px;padding:10px;text-align:center}.kp b{display:block;font-size:20px}.kp span{font-size:11px;opacity:.85}
+@media(max-width:600px){.kp{grid-template-columns:1fr 1fr}}
+@media print{@page{margin:0}body{padding:10mm}.hero{background:#fff!important;color:#000!important;border:1px solid #000}.kp div{background:none;border:1px solid #999}th{background:#eee!important;color:#000!important}}
+</style></head><body><main>
+<header><button class="ic noprint" onclick="location.href='index.html'">›</button><h1>حاسبة الخام<small>حساب كمية الخام المستخدمة من الكراتين المنتجة</small></h1><button class="ic noprint" onclick="window.print()">⎙</button></header>
+<div class="hero" style="margin-bottom:16px"><small>الخام المستخدم</small><div class="big" id="kraw">0</div><div style="opacity:.85;font-size:13px">كجم (الوزن الصافي × عدد العبوات)</div>
+<div class="kp"><div><b id="kc">0</b><span>كرتونة</span></div><div><b id="ku">0</b><span>عبوة</span></div><div><b id="kp">0</b><span>وزن التغليف (كجم)</span></div><div><b id="kg">0</b><span>الوزن القائم (كجم)</span></div></div></div>
+<div class="card" style="margin-bottom:14px"><div class="form"><label class="f">فاقد التشغيل % (اختياري)<input type="text" id="loss" inputmode="decimal" placeholder="0"></label><label class="f">الخام شامل الفاقد (كجم)<input type="text" id="wl" readonly></label></div></div>
+<div class="tw"><table><thead><tr><th>التاريخ</th><th>الصنف</th><th>عدد الكراتين</th><th>عبوات / كرتونة</th><th>الوزن الصافي للعبوة (كجم)</th><th>الوزن القائم للعبوة (كجم)</th><th>إجمالي العبوات</th><th>الخام (كجم)</th><th>التغليف (كجم)</th><th>القائم (كجم)</th></tr></thead><tbody id="tb"></tbody>
+<tfoot><tr><td colspan="2">الإجمالي</td><td id="t2"></td><td></td><td></td><td></td><td id="t6"></td><td id="t7"></td><td id="t8"></td><td id="t9"></td></tr></tfoot></table></div>
+<div class="row noprint" style="margin-top:12px"><button class="btn g" onclick="add()">+ إضافة صف</button><button class="btn d" onclick="if(confirm('مسح كل الصفوف؟')){D={rows:[['','','','','','']],loss:''};sv();draw()}">مسح</button></div>
+<p style="color:var(--mut);font-size:12px">مثال: 70 كرتونة × 12 عبوة × 0.650 كجم صافي = 546 كجم خام. الخانات الملونة للإدخال والباقي يتحسب تلقائيًا، والبيانات تُحفظ على هذا الجهاز.</p>
+</main><script>
+const K='qg-rawcalc';let D={rows:[['','','70','12','0.650','0.750']],loss:''};
+try{const s=JSON.parse(localStorage.getItem(K));if(s&&s.rows)D=s}catch(e){}
+function sv(){try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}}
+const n=v=>{v=String(v||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(',','.').replace('٫','.');const x=parseFloat(v);return isNaN(x)?0:x};
+const f=(v,d=2)=>v?(+v.toFixed(d)).toLocaleString('en-US',{maximumFractionDigits:d}):'0';
+const E=s=>String(s).replace(/"/g,'&quot;');
+function draw(){document.getElementById('tb').innerHTML=D.rows.map((r,i)=>'<tr>'+r.map((v,j)=>`<td class="in"><input value="${E(v)}" ${j>1?'inputmode="decimal"':''} oninput="ed(${i},${j},this.value)"></td>`).join('')+'<td class="o" id="a'+i+'"></td><td class="o" id="b'+i+'"></td><td class="o" id="c'+i+'"></td><td class="o" id="d'+i+'"></td></tr>').join('');document.getElementById('loss').value=D.loss||'';calc()}
+function ed(i,j,v){D.rows[i][j]=v;sv();calc()}
+function add(){D.rows.push(['','','','','','']);sv();draw()}
+function calc(){let C=0,U=0,R=0,P=0,G=0;D.rows.forEach((r,i)=>{const c=n(r[2]),u=c*n(r[3]),raw=u*n(r[4]),pk=u*Math.max(0,n(r[5])-n(r[4])),gr=u*n(r[5]);C+=c;U+=u;R+=raw;P+=pk;G+=gr;const set=(id,v)=>{const e=document.getElementById(id+i);if(e)e.textContent=u?f(v,id=='a'?0:2):''};set('a',u);set('b',raw);set('c',pk);set('d',gr)});
+const t=(id,v,d=2)=>document.getElementById(id).textContent=v?f(v,d):'';t('t2',C,0);t('t6',U,0);t('t7',R);t('t8',P);t('t9',G);
+document.getElementById('kraw').textContent=f(R);document.getElementById('kc').textContent=f(C,0);document.getElementById('ku').textContent=f(U,0);document.getElementById('kp').textContent=f(P);document.getElementById('kg').textContent=f(G);
+document.getElementById('wl').value=f(R*(1+n(D.loss)/100))}
+document.getElementById('loss').oninput=e=>{D.loss=e.target.value;sv();calc()};
+draw();
+</script></body></html>
